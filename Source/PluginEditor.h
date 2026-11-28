@@ -20,6 +20,7 @@
 #include "PluginProcessor.h"
 #include "AppSettings.h"
 #include "Theme.h"
+#include "CamshaftVersion.h"   // generated: CAMSHAFT_VERSION_DISPLAY
 #include "GUI/SynthTab.h"
 #include "GUI/MasterView.h"
 #include "GUI/Dashboard.h"
@@ -42,7 +43,7 @@ private:
     fxme::FxmeLookAndFeel laf;
 
     fxme::TopBar topBar { camshaft::theme::displayName, camshaft::theme::tagline,
-                          JucePlugin_VersionString, assetImage ("logo686_png") };
+                          CAMSHAFT_VERSION_DISPLAY, assetImage ("logo686_png") };
     camshaft::OutputMeter headerMeter { processor };
     camshaft::DiceButton kickStart;
     fxme::PresetBarComponent presetBar { processor.getPresetManager() };

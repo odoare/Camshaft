@@ -1,0 +1,61 @@
+# Changelog
+
+All notable changes to Camshaft. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/).
+
+To release: rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, start a new empty
+`[Unreleased]` above it, commit, then tag `vX.Y.Z`. The version comes from the
+tag alone (`cmake/Version.cmake`). The release workflow publishes that section
+as the release notes, and stops before building if the tag has no section
+here (`.github/changelog-notes.sh`).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-11-28
+
+### Added
+
+- **MPE input** (settings, under the bend range; off by default), for MPE
+  controllers and sequencers (Otomatotamoto, TeAr, MPE keyboards). Each note
+  arrives on its own channel (2 to 16) with its own pitch bend, pressure and
+  timbre, so notes bend and glide one by one and microtonal pitches play
+  exact; channel 1 bends and controls every note. With MPE on, Camshaft plays
+  poly, without glide. The setting belongs to the session: it is saved with
+  it, kept when a preset loads, and not automatable.
+- **MPE timbre**, a new modulation source: CC 74 per note, with MPE input on.
+  Pressure feeds the existing poly aftertouch source.
+- From the updated FxmeFX effects, each off or neutral by default so every
+  preset sounds as before: Delay ping-pong, Tube oversampling (Off, 2x, 4x),
+  per-band stereo / mid / side in the EQ, side-chain filters in the
+  compressor, a Cab slot for your own IR (embedded in the session),
+  logarithmic frequency knobs. That makes 54 more host parameters (9 per
+  effect slot).
+- The window shows the exact build: `0.2.0` on a release, `0.2.0-3-gabc1234`
+  for a build made three commits after it.
+
+### Changed
+
+- The version comes from the git tag only (`cmake/Version.cmake`): there is no
+  number to keep in step in `CMakeLists.txt` or the release workflow any more,
+  and the release workflow checks that what it built matches the tag.
+- macOS builds run on GitHub's `macos-15` runners (`macos-14` is no longer
+  offered); still universal, still for macOS 10.13 and later.
+
+### Fixed
+
+- Delay, Phaser, Chorus and Compressor guard against bad samples (from
+  FxmeFX).
+
+### Known issues
+
+- The Tube's oversampling delays its path by a few samples without reporting
+  it, which in a Turbo chain shifts it against the dry mix.
+
+## [0.1.0] - 2026-10-30
+
+First release.
+
+[Unreleased]: https://github.com/odoare/Camshaft/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/odoare/Camshaft/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/odoare/Camshaft/releases/tag/v0.1.0

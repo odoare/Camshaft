@@ -15,7 +15,9 @@ if(APPLE)
     set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Target architectures")
 endif()
 
-project(Camshaft VERSION 0.1.0 LANGUAGES C CXX)
+# The version is the git tag's (cmake/Version.cmake), nowhere else.
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.cmake)
+project(Camshaft VERSION ${CAMSHAFT_VERSION_NUMBER} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -56,6 +58,15 @@ file(GLOB_RECURSE CAMSHAFT_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/*.h)
 target_sources(Camshaft PRIVATE ${CAMSHAFT_SOURCES})
 target_include_directories(Camshaft PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source)
+
+# The version the window shows, in a generated header (rewritten only when
+# it changes, so a new commit recompiles the editor, not the whole plugin);
+# version.txt for the release workflow (the macOS installer's version, and
+# the check against the tag).
+configure_file(${CMAKE_CURRENT_SOURCE_DIR}/cmake/CamshaftVersion.h.in
+               ${CMAKE_CURRENT_BINARY_DIR}/generated/CamshaftVersion.h @ONLY)
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/version.txt "${CAMSHAFT_VERSION_NUMBER}\n")
+target_include_directories(Camshaft PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 # The module, FxmeCore and WDL (the Cab's convolution, the Reverb's engine).
 fxmetools_attach(Camshaft)

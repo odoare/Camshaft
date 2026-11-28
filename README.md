@@ -2,6 +2,8 @@
 
 A range wavetable synth, by FX-Mechanics.
 
+Video demo: [https://www.youtube.com/watch?v=vkWIArsaEtA](https://www.youtube.com/watch?v=vkWIArsaEtA)
+
 ![Camshaft: the Belt & Viz pane](doc/screen_beltnviz.png)
 
 Import an audio file, set up to four ranges on it, and play each range as a
@@ -18,6 +20,12 @@ The audio is stored inside the session and the presets, so a patch never
 depends on a file path. Without a file, a built-in source plays: a morph of
 waveforms, or one of the samples that come with Camshaft (the "Built-in..."
 menu).
+
+**New in 0.2.0: MPE input.** With an MPE controller or sequencer (an MPE
+keyboard, TeAr, Otomatotamoto), every note bends, glides and is shaped on its
+own: per-note pitch bend, pressure and timbre (CC 74), microtonal pitches
+played exact. Off by default; turn it on in the settings
+([Using it](#using-it)).
 
 See [doc/architecture.md](doc/architecture.md) for how it works.
 
