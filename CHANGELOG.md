@@ -12,6 +12,18 @@ here (`.github/changelog-notes.sh`).
 
 ## [Unreleased]
 
+### Added
+
+- **FxmeNet support.** Under [FxmeNet](https://github.com/odoare/FxmeNet),
+  Camshaft plays on the server while its editor stays in the DAW and works as
+  usual: the meters, the five oscilloscopes, the spectrum, the vectorscope, the
+  modulation displays, the effects' own displays (compressor, equaliser, delay,
+  LFO phases) and the dashboard's lights show what the server plays. The
+  structure (routes, timing belt, curves, CC sources, locks), the audio, an
+  effect's own IR, the MPE switch and presets reach the server; MIDI learn is
+  learned by the server, where the CC arrives, and the hazard button silences
+  its voices. Needs a wired network (about 2 MB of displays a second).
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

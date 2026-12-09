@@ -24,6 +24,18 @@ Numbered for reference; numbers are never reused (finished items move to
    chords glide voice by voice (`{135}~{246}`); a long glide's reach (up to 48
    semitones) does not alias. Plan: `doc/mpe-plan.md`.
 
+28. **FxmeNet: to try, then the costs** (medium; written 2026-12-09, `done.md` item 27,
+   not built yet). To try first (checklist in `done.md`). Then, if they show:
+   - the five scopes are streamed whatever tab is shown (about 1.9 MB a second): the
+     mirror could tell the server which are visible (an event, and the engine
+     pushing only into those);
+   - the server decodes the audio again at every state it receives, changed or
+     not (`SourceManager::reloadFromState`): skip it when the embedded data and
+     the options hash the same;
+   - the mirror prepares its effects and loads their IRs, which it never plays;
+   - a state is sent whole, embedded audio included, so a drag on a curve reaches
+     the server only when it pauses (300 ms).
+
 ## Decisions to confirm
 
 25. **Ranges by opening and duration** (decision, made 2026-10-10 on request;

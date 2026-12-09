@@ -206,6 +206,25 @@ has its own presets (the bar beside it), shared with its
   cost nothing. If the CHECK light comes on, reduce the number of cylinders or
   the polyphony, or use linear interpolation.
 
+## Under FxmeNet
+
+Camshaft is FxmeNet-aware. [FxmeNet](https://github.com/odoare/FxmeNet) runs a
+plugin's audio on a server of your network while its editor stays in the DAW.
+Under it, Camshaft's editor works as in a normal track: the meters, the
+oscilloscopes, the spectrum and the vectorscope, the modulation displays (the
+playheads of the curves and LFOs, the ranges the voices read, the modulated
+position of the knobs), the effects' own displays, and the dashboard's lights
+all show what the server plays. Everything you edit (the routes, the timing
+belt, the curves, the audio, an effect's IR, the MPE switch, the MIDI learn map,
+a preset) reaches the server, MIDI learn included: the next controller you move
+is learned by the server, where your MIDI arrives. The hazard button silences the
+server's voices.
+
+Both copies must be the same build. The editor streams about 2 MB of displays a
+second (each of the five scopes is a stereo signal at the session's rate): use a
+wired network. Edits to the structure and the audio are sent in a piece: a drag on
+a curve reaches the server when you pause.
+
 ## Installing
 
 Download the archive for your system from the releases page and copy the

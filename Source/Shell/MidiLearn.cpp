@@ -74,6 +74,8 @@ void MidiLearn::startLearning (const juce::String& paramID)
         {
             learning.store (i);
             sendChangeMessage();
+            if (onStartLearning)
+                onStartLearning (paramID);
             return;
         }
 }
@@ -82,6 +84,14 @@ void MidiLearn::cancelLearning()
 {
     learning.store (-1);
     sendChangeMessage();
+    if (onCancelLearning)
+        onCancelLearning();
+}
+
+void MidiLearn::applyLearned (int cc, int paramIndex)
+{
+    learning.store (-1);
+    assign (cc, paramIndex);
 }
 
 juce::String MidiLearn::getLearningParam() const
@@ -189,7 +199,11 @@ void MidiLearn::timerCallback()
     auto handle = [&] (const Event& e)
     {
         if (e.learn)
+        {
             assign (e.cc, e.param);
+            if (onLearned)
+                onLearned (e.cc, e.param);
+        }
         latest[e.param] = e.value;
     };
     for (int i = 0; i < size1; ++i) handle (events[(size_t) (start1 + i)]);

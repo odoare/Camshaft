@@ -2,6 +2,22 @@
 
 Newest first. Items that came from `todo.md` keep their number.
 
+## FxmeNet (27; 2026-12-09, written, not built or tried)
+
+Camshaft as a tier 2 plugin (`Shell/NetSupport.{h,cpp}`, `architecture.md`,
+FxmeNet). Telemetry: the master section, the engine's display as one block, the
+five scopes, the spectrum, each effect's readings per slot, MIDI learn's result.
+Events: the hazard button, arming and cancelling MIDI learn. State: the
+structure, the audio and options, an effect's IR, the MPE switch, presets,
+reported after 300 ms of quiet and only when a hash of those parts differs.
+Needs two FxmeTools additions (`addTap (StereoTap&)`, `addBlock`, the stereo
+tap's `setEnabled` and `readSince`; FxmeTools `doc/api-changes.md`, 2026-12-09)
+and the FxmeTools pin moved past them (TODO in `cmake/Dependencies.cmake`).
+To check in FxmeNet: the scopes and meters move, a cam's range drawn on the
+waveform follows the notes, a curve edited in the mirror plays on the server
+after a pause, importing a file in the mirror makes the server play it, MIDI
+learn from a controller on the DAW's MIDI, and the bandwidth on a loaded session.
+
 ## MPE input (26; 2026-11-16)
 
 An option, off by default (the settings' "MPE input", under the bend range):

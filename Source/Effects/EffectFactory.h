@@ -17,6 +17,7 @@
 #pragma once
 
 #include <JuceHeader.h>
+#include <FxmeTools/net/TelemetryRegistry.h>
 #include "Effect.h"
 
 namespace camshaft
@@ -38,6 +39,12 @@ struct EffectTypeInfo
     std::function<void (ParameterList&, const juce::String&)> addParameters;
     // The effect's controls, in their compact layout.
     std::function<std::unique_ptr<juce::Component> (Effect&, juce::AudioProcessorValueTreeState&, const juce::String&)> createComponent;
+
+    // Under FxmeNet: registers what the effect's controls read from the effect
+    // that is not a parameter (a meter, an analyser, a read-out), as its own
+    // plugin does; the names start with the prefix of the effect in its slot.
+    // Empty for an effect that shows nothing of the kind.
+    std::function<void (Effect&, fxme::net::TelemetryRegistry&, const juce::String&)> registerTelemetry;
 };
 
 namespace EffectFactory

@@ -26,6 +26,7 @@
 #include "Effects/EffectChain.h"
 #include "Shell/Destinations.h"
 #include "Shell/MidiLearn.h"
+#include "Shell/NetSupport.h"
 #include "Shell/Randomizer.h"
 #include "Shell/SourceManager.h"
 #include "Shell/StructureState.h"
@@ -98,7 +99,7 @@ public:
     // Master view data (any thread).
     const fxme::StereoTap& getOutputTap() const noexcept { return outputTap; }
     float getOutputPeakDb() const noexcept               { return outputPeakDb.load (std::memory_order_relaxed); }
-    float getLimiterReductionDb() const noexcept         { return limiter.getGainReductionDb(); }
+    float getLimiterReductionDb() const noexcept         { return net.isMirror() ? net.scalar ("limiterGr") : limiter.getGainReductionDb(); }
 
     // Dashboard and top bar data (any thread).
     /** Output channel `ch` (0, 1): RMS and peak of the last block, dBFS. */
@@ -106,16 +107,26 @@ public:
     float getOutputBlockPeakDb (int ch) const noexcept   { return outputMeters[(size_t) (ch & 1)].getPeak(); }
     fxme::SpectrumTap& getSpectrumTap() noexcept         { return spectrumTap; }
     /** Time spent in processBlock over the time available, 0 to 1 (and over). */
-    double getDspLoad() const noexcept                   { return loadMeasurer.getLoadAsProportion(); }
-    bool isHostPlaying() const noexcept                  { return hostPlaying.load (std::memory_order_relaxed); }
+    double getDspLoad() const noexcept                   { return net.isMirror() ? (double) net.scalar ("load") : loadMeasurer.getLoadAsProportion(); }
+    bool isHostPlaying() const noexcept                  { return net.isMirror() ? net.scalar ("playing") > 0.5f : hostPlaying.load (std::memory_order_relaxed); }
     /** Peak of Turbo `a`'s output (after its chain), last block, linear. */
     float getAuxPeak (int a) const noexcept              { return auxPeak[(size_t) (a & 1)].load (std::memory_order_relaxed); }
-    /** Silences every voice at the next audio block (the hazard button). */
-    void requestPanic() noexcept                         { panicRequested.store (true); }
+    /** Silences every voice at the next audio block (the hazard button). Under
+        FxmeNet, in the DAW's copy, it is the server's voices that sound. */
+    void requestPanic()                                  { if (! net.postPanic()) panicRequested.store (true); }
+
+    /** Something outside the parameters was edited (the MPE switch, an effect's
+        IR...). Under FxmeNet, the DAW's copy reports it to the server. */
+    void stateEdited()                                   { net.stateMayHaveChanged(); }
 
     bool takeFirstSplash() noexcept { return ! std::exchange (splashShown, true); }
 
+    /** How FxmeNet finds the bridge in the VST3 plugin. */
+    juce::VST3ClientExtensions* getVST3ClientExtensions() override { return net.getVST3ClientExtensions(); }
+
 private:
+    friend class camshaft::NetSupport;   // registers the meters and taps the editor reads (Shell/NetSupport.cpp)
+
     void readParameters();
     void handleMidi (const juce::MidiMessage& m);
     void applyGlobalModulation();
@@ -199,6 +210,8 @@ private:
     std::atomic<bool> mpeOn { false };
     juce::ValueTree keptAudio, keptOptions, keptLearn, keptLocks;
     bool splashShown = false;
+
+    camshaft::NetSupport net { *this };   // FxmeNet: last, after everything it registers
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (CamshaftAudioProcessor)
 };

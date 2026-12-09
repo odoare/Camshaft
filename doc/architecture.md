@@ -286,6 +286,65 @@ once released. About 1350 host parameters, grouped per cam, modulator, routes,
 voices and output, and per effect chain. Most are the effect slots: every slot
 holds every FxmeFX effect, as in MechanOdd.
 
+## FxmeNet
+
+Under FxmeNet (FxmeTools `doc/fxmenet-howto.md`) the plugin runs twice: a
+*source* on a server, which plays, and a *mirror* in the DAW, which shows the
+editor and is never processed. Parameters travel by themselves. Everything else
+the editor reads or edits goes through `Shell/NetSupport.{h,cpp}`, which owns the
+`fxme::net::NetBridge` (the processor's last member) and does nothing at all
+outside a mirror or a source: no listener, no timer, no event.
+
+**Telemetry, source to mirror.** The names are the protocol between a source and a
+mirror of the same build.
+
+| Channel | What |
+| --- | --- |
+| `outL`, `outR` | the output meters (`outputMeters`) |
+| `outPeakDb`, `auxPeak0`, `auxPeak1` | the master's peak, the Turbos' levels (atomics, stored back into the same ones) |
+| `limiterGr`, `load`, `playing` | scalars: the limiter's reduction, the DSP load, the transport light. `getLimiterReductionDb()`, `getDspLoad()` and `isHostPlaying()` read them in a mirror |
+| `spectrum`, `out` | the master's spectrum and its vectorscope's tap |
+| `scope0` … `scope3` | the cams' oscilloscopes (stereo taps) |
+| `display` | the engine's whole `CamEngine::Display` as one block of floats (1068 at the time of writing: the voices' ranges, the modulated values of the knobs, the sources, the modulators' phases and stages, the curve playheads, the voice counts), walked in one fixed order (`walkDisplay`); the mirror stores it into the atomics the editor already reads, so no editor code changed |
+| `<slot prefix>_<name>` | each effect's own readings in each slot (`aux1_fx0_Comp_gr`, `master_fx1_EQ_in`…), registered by `EffectTypeInfo::registerTelemetry`, from what each FxmeFX plugin registers for itself |
+| `learnCount`, `learnCc`, `learnParam`, `alive` | MIDI learn, below |
+
+A mono scope costs as much as a stereo one (the same samples go twice), and a
+stereo tap is about 384 kB a second: the five scopes and the spectrum are the
+bulk of the traffic.
+
+**Events, mirror to source** (`NetBridge::postEvent`): the hazard button
+(`requestPanic`), and arming and cancelling MIDI learn (`MidiLearn::onStartLearning`,
+`onCancelLearning`), because the next CC arrives at the server's audio, not the
+mirror's.
+
+**MIDI learn's result, source to mirror.** The server assigns the CC in its own
+state, in its message thread's timer (`MidiLearn::timerCallback`), and counts it
+(`onLearned`). The mirror's timer sees the count move and assigns the same CC to
+the same parameter in its own map (`MidiLearn::applyLearned`). The first frame
+only sets the count's reference (`alive`: 1 on a server), so a learn made before
+the editor opened is not applied twice.
+
+**State, mirror to source.** What the editor edits outside the parameters is
+sent as a whole state (`getStateInformation`), which carries the embedded audio:
+the structure (routes, belt, curves, CC numbers, the learn map, the locks),
+`SourceOptions` and the `EmbeddedAudio` entries (the cams' audio, an effect's own
+IR), and the MPE switch. They are edited from many places and by dragging, so the
+mirror listens to `StructureState`, `SourceManager` and `MidiLearn` (all
+`ChangeBroadcaster`s) and to explicit calls (`CamshaftAudioProcessor::stateEdited()`:
+the MPE switch, the Cab's `onExternalLoaded`; a preset load), waits 300 ms of
+quiet, then compares a hash of exactly those parts (`stateSignature`, the audio by
+the hash of its data) with the state last reported or received, and only if
+different calls `notifyStateChanged()`. A state a mirror receives
+(`setStateInformation`) takes the new reference, so it is not sent back. A drag on
+a curve therefore reaches the server when it pauses, not while it moves.
+
+Costs and limits: the server decodes the audio again each time a state arrives
+(`SourceManager::reloadFromState`), even when it did not change; the mirror also
+prepares its effects and loads their IRs, which it never plays; nothing goes from
+the server to the mirror as state, which is why MIDI learn's result comes back as
+telemetry.
+
 ## Threads
 
 - Audio: `processBlock` (engine render, effects, limiter). No locks, no

@@ -123,6 +123,7 @@ GlobalPanel::GlobalPanel (CamshaftAudioProcessor& p)
     mpeToggle.onClick = [this]
     {
         processor.setMpe (mpeToggle.getToggleState());
+        processor.stateEdited();   // saved with the session: under FxmeNet, the server needs it too
         updateMpe();
     };
     theme::accentToggle (mpeToggle, theme::accent);

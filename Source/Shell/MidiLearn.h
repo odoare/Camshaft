@@ -53,6 +53,17 @@ public:
     void applyDefaultIfEmpty();
 
     //==========================================================================
+    // FxmeNet (Shell/NetSupport.h). The CC arrives at the audio, which is the
+    // server's: the mirror's editor tells it to listen, and it tells what it
+    // learned. All three are called on the message thread.
+    std::function<void (const juce::String& paramID)> onStartLearning;
+    std::function<void()> onCancelLearning;
+    std::function<void (int cc, int paramIndex)> onLearned;   // a CC was learned (never in a mirror)
+
+    /** In a mirror: the server learned `cc` for the parameter at `paramIndex`. */
+    void applyLearned (int cc, int paramIndex);
+
+    //==========================================================================
     /** Audio thread: returns true when the CC belongs to the learn map (or
         was taken by learning) and should not drive anything else. */
     bool handleController (int cc, int value) noexcept;

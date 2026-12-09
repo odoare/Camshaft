@@ -134,6 +134,7 @@ CamshaftAudioProcessor::CamshaftAudioProcessor()
                     section.appendChild (child.createCopy(), nullptr);
         }
         structure.refreshFromState();
+        net.stateMayHaveChanged();   // FxmeNet: a preset loaded in a mirror goes to the server
 
         // A preset older than schema 3 had its range parameters renamed by
         // the migration after the parameters were read: read them again.
@@ -245,6 +246,8 @@ void CamshaftAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlo
         m.prepare (sampleRate);
     monoScratch.assign ((size_t) preparedBlock, 0.0f);
     loadMeasurer.reset (sampleRate, preparedBlock);
+
+    net.prepareToPlay();   // FxmeNet has set the role (source or mirror) by now
 }
 
 void CamshaftAudioProcessor::releaseResources() {}
@@ -552,6 +555,7 @@ void CamshaftAudioProcessor::setStateInformation (const void* data, int sizeInBy
     tree.removeProperty (mpeProperty, nullptr);
     apvts.replaceState (tree);
     sources.reloadFromState();
+    net.stateReplaced();   // FxmeNet: a state handed over is no edit to report
 }
 
 //==============================================================================

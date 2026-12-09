@@ -17,6 +17,7 @@
 #include "Theme.h"
 #include "Tooltips.h"
 #include "Effects/EffectFactory.h"
+#include "CabComponent.h"
 
 namespace camshaft
 {
@@ -67,6 +68,10 @@ void EffectSlotView::refresh()
         effect.ensureLoaded();   // the controls read the IR list as they are made
         controls = info.createComponent (effect, processor.getAPVTS(), perTypePrefix);
         addAndMakeVisible (*controls);
+
+        // The Cab's own IR is embedded in the state: under FxmeNet, the mirror reports it.
+        if (auto* cabControls = dynamic_cast<CabComponent*> (controls.get()))
+            cabControls->onExternalLoaded = [this] { processor.stateEdited(); };
 
         if (auto* bank = processor.getEffectPresets (perTypePrefix))
         {

@@ -15,7 +15,7 @@ include(${CMAKE_CURRENT_LIST_DIR}/FxmeDeps.cmake)
 
 fxme_dependency(JUCE https://github.com/juce-framework/JUCE 9.0.4 SHALLOW)
 fxme_dependency(FxmeTools https://github.com/odoare/FxmeTools
-    a2f76522918b31974b7618374f8a9478aa9a1450)
+    3fc3820d066d722a989e059f82c45b9bd9bab2ee)
 fxme_dependency(FxmeFX https://github.com/odoare/FxmeFX
     8d30023a09c46b0d0e5754b9450e39a1d1cd576b)
 # CLAP format (fxmetools_add_clap). Its last tag predates JUCE 9 support:

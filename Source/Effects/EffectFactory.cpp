@@ -39,6 +39,48 @@ namespace camshaft
 
 namespace
 {
+    //==========================================================================
+    // What each effect's controls read from it besides its parameters, as the
+    // effect's own plugin registers it for FxmeNet (FxmeFX Source/<Effect>/PluginProcessor.cpp).
+    template <class FX>
+    void registerEffectTelemetry (FX&, fxme::net::TelemetryRegistry&, const juce::String&) {}
+
+    std::string telemetryName (const juce::String& prefix, const char* name) { return (prefix + "_" + name).toStdString(); }
+
+    void registerEffectTelemetry (Compressor& c, fxme::net::TelemetryRegistry& registry, const juce::String& prefix)
+    {
+        registry.addMeter (telemetryName (prefix, "gr"), c.getGrMeter());
+    }
+
+    void registerEffectTelemetry (Equalizer& e, fxme::net::TelemetryRegistry& registry, const juce::String& prefix)
+    {
+        registry.addTap (telemetryName (prefix, "in"),  e.getInputTap());
+        registry.addTap (telemetryName (prefix, "out"), e.getOutputTap());
+    }
+
+    void registerEffectTelemetry (StereoDelay& d, fxme::net::TelemetryRegistry& registry, const juce::String& prefix)
+    {
+        registry.addValue (telemetryName (prefix, "bpm"),   d.getDisplayBpm());
+        registry.addValue (telemetryName (prefix, "timeL"), d.getDisplaySeconds (false));
+        registry.addValue (telemetryName (prefix, "timeR"), d.getDisplaySeconds (true));
+        registry.addValue (telemetryName (prefix, "note"),  d.getLastNoteHzValue());
+    }
+
+    void registerEffectTelemetry (Chorus& c, fxme::net::TelemetryRegistry& registry, const juce::String& prefix)
+    {
+        registry.addValue (telemetryName (prefix, "phase"), c.getDisplayPhase());
+    }
+
+    void registerEffectTelemetry (Flanger& f, fxme::net::TelemetryRegistry& registry, const juce::String& prefix)
+    {
+        registry.addValue (telemetryName (prefix, "phase"), f.getDisplayPhase());
+    }
+
+    void registerEffectTelemetry (Phaser& p, fxme::net::TelemetryRegistry& registry, const juce::String& prefix)
+    {
+        registry.addValue (telemetryName (prefix, "phase"), p.getDisplayPhase());
+    }
+
     /** An effect's component in its compact layout (the Tube's constructor
         has an extra layout flag before it). */
     template <class FXComponent, class FX>
@@ -61,6 +103,10 @@ namespace
             [] (Effect& e, juce::AudioProcessorValueTreeState& apvts, const juce::String& prefix)
             {
                 return makeCompact<FXComponent> (static_cast<Adapter&> (e).get(), apvts, prefix);
+            },
+            [] (Effect& e, fxme::net::TelemetryRegistry& registry, const juce::String& prefix)
+            {
+                registerEffectTelemetry (static_cast<Adapter&> (e).get(), registry, prefix);
             }
         };
     }
@@ -190,7 +236,8 @@ namespace
             [] (Effect& e, juce::AudioProcessorValueTreeState& apvts, const juce::String& prefix)
             {
                 return makeCompact<FXComponent> (static_cast<Adapter&> (e).get(), apvts, prefix);
-            }
+            },
+            {}   // no telemetry: an IR effect shows nothing the DSP computes (its own IR is state)
         };
     }
 }
