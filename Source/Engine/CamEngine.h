@@ -210,6 +210,7 @@ private:
     double beatsPerSample() const noexcept { return state.bpm / 60.0 / state.sampleRate; }
 
     EngineState state;
+    fxme::VocoderEngine vocoderEngine;
     std::array<CamVoice, maxVoices> voices;
     fxme::VoiceAllocator allocator;
 

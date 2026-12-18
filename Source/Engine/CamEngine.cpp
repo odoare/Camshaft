@@ -46,6 +46,9 @@ void CamEngine::prepare (double sampleRate, int maxBlock)
     state.sampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
     maxBlockSize = std::max (1, maxBlock);
 
+    vocoderEngine.prepare (state.sampleRate);
+    state.vocoderEngine = &vocoderEngine;
+
     for (int v = 0; v < maxVoices; ++v)
         voices[(size_t) v].prepare (state, v);
     allocator.reset();

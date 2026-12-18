@@ -50,8 +50,13 @@ void CamVoice::prepare (const EngineState& s, int voiceIndex)
     // bend every few milliseconds, which would step the pitch.
     mpeBendCoeff = 1.0f - (float) std::exp (-(double) controlBlock / (mpeBendSmoothingSeconds * s.sampleRate));
 
-    for (auto& k : cams)
+    for (int c = 0; c < numCams; ++c)
     {
+        auto& k = cams[c];
+        // Each vocoder transforms at its own moment in the hop, so that a
+        // chord's do not all fall in the same block.
+        k.vocoder.prepare (*s.vocoderEngine, numCams - 1, voiceIndex * 37 + c * 11);
+        k.vocoding = false;
         k.env.setSampleRate (s.sampleRate);
         k.env.reset();
         for (auto& f : k.filters)
@@ -115,6 +120,7 @@ void CamVoice::start (int newNote, float newVelocity, float glideFromPitch, cons
         k.out0 = 0.0f;
         k.cylinders = 0;        // re-initialised by updateCam
         k.rangeValid = false;   // a new note starts on its range, no glide to it
+        k.vocoding = false;
         for (int ch = 0; ch < 2; ++ch)
             k.dcX[ch] = k.dcY[ch] = 0.0f;
     }
@@ -845,6 +851,14 @@ void CamVoice::renderCam (int c, const Buses& out, int offset, int n, float* con
             r[i] *= g;
         }
     }
+
+    // A cam that is not heard needs no vocoder: the cams it drives read its
+    // oscillator.
+    if (state->camAudible[c])
+        applyVocoder (k, c, l, r, n, stereo || k.cylinders > 1);
+    else
+        k.vocoding = false;
+
     for (int s = 0; s < numCams; ++s)
         k.lift[s] += k.liftStep[s] * (float) n;
 
@@ -945,6 +959,60 @@ void CamVoice::renderCam (int c, const Buses& out, int offset, int n, float* con
     }
 }
 
+float CamVoice::soundingPitch (int c) const noexcept
+{
+    // A synced cam repeats at its driver's pitch, not at its own.
+    for (int hops = 0; hops < numCams; ++hops)
+    {
+        int driver = -1;
+        for (int s = 0; s < numCams && driver < 0; ++s)
+            if (s != c && state->xmodType[s][c] == xmSync)
+                driver = s;
+        if (driver < 0)
+            break;
+        c = driver;
+    }
+    return (float) (cams[c].inc[0] * state->sampleRate);
+}
+
+void CamVoice::applyVocoder (Cam& k, int c, float* left, float* right, int n, bool stereo)
+{
+    const float* inputs[numCams - 1] {};
+    bool any = false;
+    for (int s = 0; s < numCams; ++s)
+        if (s != c && state->xmodType[s][c] == xmVocoder)
+        {
+            const int m = s < c ? s : s - 1;
+            inputs[m] = cams[s].outBuf;
+            k.vocoder.setDepth (m, k.lift[s]);
+            k.vocoder.setModulatorPitch (m, soundingPitch (s));
+            any = true;
+        }
+    if (! any)
+    {
+        k.vocoding = false;
+        return;
+    }
+    if (! k.vocoding)
+    {
+        k.vocoder.reset();
+        k.vocoding = true;
+    }
+
+    fxme::Vocoder::Parameters p;
+    p.bands = (int) std::lround (k.cur[cfVocBands]);
+    p.shiftSemitones = k.cur[cfVocShift];
+    p.flatten = k.cur[cfVocFlatten];
+    p.releaseSeconds = k.cur[cfVocRelease] * 0.001f;
+    k.vocoder.setParameters (p);
+    k.vocoder.setCarrierPitch (soundingPitch (c));
+
+    float* carrier[] { left, right };
+    k.vocoder.process (inputs, carrier, stereo ? 2 : 1, n);
+    if (! stereo)
+        std::memcpy (right, left, sizeof (float) * (size_t) n);
+}
+
 void CamVoice::skipCam (Cam& k, int c, int offset, int n, float* const* display)
 {
     // Nothing rendered, nothing heard; the ramps still move on, so the cam
@@ -955,6 +1023,7 @@ void CamVoice::skipCam (Cam& k, int c, int offset, int n, float* const* display)
     std::memset (k.outBuf, 0, sizeof (float) * (size_t) n);
     std::fill (k.syncBuf, k.syncBuf + n, -1.0f);
     k.syncCarry = -1.0f;
+    k.vocoding = false;
     if (display != nullptr)
         std::memset (display[c] + offset, 0, sizeof (float) * (size_t) n);
 

@@ -28,6 +28,7 @@
 
 #include <FxmeTools/dsp/Lfo.h>
 #include <FxmeTools/dsp/MultiModeFilter.h>
+#include <FxmeTools/dsp/Vocoder.h>
 #include <FxmeTools/synth/ModulationLfo.h>
 #include <cmath>
 #include <cstddef>
@@ -119,10 +120,10 @@ inline constexpr const char* const durationModes[]  = { "Seconds", "Beats" };
 inline constexpr const char* const voiceModes[]     = { "Poly", "Mono", "Legato" };
 inline constexpr const char* const glideModes[]     = { "Always", "Legato only" };
 inline constexpr const char* const interpolations[] = { "Linear", "Cubic", "Sinc" };
-inline constexpr const char* const xmodTypes[]      = { "Off", "FM", "Ring", "AM", "Sync", "Opening" };
+inline constexpr const char* const xmodTypes[]      = { "Off", "FM", "Ring", "AM", "Sync", "Opening", "Vocoder" };
 
 /** The timing belt's connection types (xmodTypes; stored by name). */
-enum XmodType { xmOff = 0, xmFm, xmRing, xmAm, xmSync, xmOpening, numXmodTypes };
+enum XmodType { xmOff = 0, xmFm, xmRing, xmAm, xmSync, xmOpening, xmVocoder, numXmodTypes };
 
 template <typename T, std::size_t N> constexpr int countOf (T (&)[N]) { return (int) N; }
 
@@ -142,6 +143,7 @@ enum CamField
     cfF1On, cfF1Type, cfF1Cutoff, cfF1Res, cfF1Gain, cfF1KeyTrack, cfF1EnvAmount, cfF1VowelA, cfF1VowelB, cfF1VowelPos,
     cfF2On, cfF2Type, cfF2Cutoff, cfF2Res, cfF2Gain, cfF2KeyTrack, cfF2EnvAmount, cfF2VowelA, cfF2VowelB, cfF2VowelPos,
     cfLift1, cfLift2, cfLift3, cfLift4,
+    cfVocBands, cfVocShift, cfVocFlatten, cfVocRelease,      // when a vocoder belt drives the cam
     numCamFields
 };
 
@@ -205,6 +207,11 @@ inline constexpr ParamSpec camSpecs[numCamFields] = {
     { "xm2_lift",    "Lift from Cam 2", Mapping::linear, 0, 1, 0.3f, 1, true, "" },
     { "xm3_lift",    "Lift from Cam 3", Mapping::linear, 0, 1, 0.3f, 1, true, "" },
     { "xm4_lift",    "Lift from Cam 4", Mapping::linear, 0, 1, 0.3f, 1, true, "" },
+
+    { "voc_bands",   "Vocoder bands",   Mapping::integer, 4, (float) fxme::Vocoder::maxBands, 24, 1, false, "bands" },
+    { "voc_shift",   "Vocoder shift",   Mapping::linear, -24, 24, 0, 1, true, "st" },
+    { "voc_flat",    "Vocoder flatten", Mapping::linear, 0, 1, 0.5f, 1, true, "" },
+    { "voc_rel",     "Vocoder release", Mapping::power,  0, 2000, 20, 0.3f, true, "ms" },
 };
 
 /** A cam's range in a recording of `numSamples` samples, from its opening

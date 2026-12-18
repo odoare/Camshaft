@@ -13,8 +13,8 @@ becomes an oscillator. Each range (a "cam") has its own unison, two filters,
 amp envelope, mix and effect sends. Sixteen modulators (LFOs, envelopes, drawn
 curves) and the MIDI sources can drive any knob, including where each range
 sits in the file, per voice. The cams can modulate each other (FM, ring, AM,
-hard sync, and opening modulation, which moves a cam's read position at audio
-rate). Two effect chains and a master chain reuse the FxmeFX effects.
+hard sync, vocoder, and opening modulation, which moves a cam's read position at
+audio rate). Two effect chains and a master chain reuse the FxmeFX effects.
 
 The audio is stored inside the session and the presets, so a patch never
 depends on a file path. Without a file, a built-in source plays: a morph of
@@ -77,6 +77,7 @@ modulation; click it to cycle through them:
 | AM | The first cam's output sets the second's amplitude. |
 | Sync | Hard sync: each cycle of the first restarts the second's cycle; the amount sweeps the driven cam up by as much as three octaves. |
 | Open | Opening modulation: the first moves the second's read position in the file, at audio rate. |
+| VOC | Vocoder: the second cam takes the first's spectrum (its resonances and its level). Bands, shift, flatten and release are on the second cam's Mix page. The second cam sounds about 11 ms later. |
 
 The knob on the belt sets the amount. Double-click a pulley for feedback FM
 (a cam modulating itself); loops between cams are refused. A cam that is not **Audible** is not

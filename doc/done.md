@@ -2,6 +2,16 @@
 
 Newest first. Items that came from `todo.md` keep their number.
 
+## Vocoder belts (2026-12-17; engine tested, the interface not tried yet)
+
+A sixth timing belt type, on a new shared class, `fxme::Vocoder` (FxmeTools,
+`core/FxmeTools/dsp/Vocoder.h`, on WDL's FFT through `fxme::RealFft`; JUCE's own
+FFT is still the slow fallback on Linux and Windows in 9.0.5). Four new cam
+parameters, appended. How it works, latency and cost: `architecture.md`,
+Cross-modulation. Tests: `FxmeCoreVocoderTests` in FxmeTools, and in
+`CamshaftEngineTest` a dark cam darkening a bright one, zero lift as a pure delay,
+the cost per voice.
+
 ## FxmeNet (27; 2026-12-09, written, not built or tried)
 
 Camshaft as a tier 2 plugin (`Shell/NetSupport.{h,cpp}`, `architecture.md`,

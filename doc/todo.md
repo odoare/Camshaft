@@ -36,6 +36,16 @@ Numbered for reference; numbers are never reused (finished items move to
    - a state is sent whole, embedded audio included, so a drag on a curve reaches
      the server only when it pauses (300 ms).
 
+29. **Vocoder belts: to try, then tune** (high; written 2026-12-17, `done.md`).
+   - By ear: the default bands (24), flatten (50 %) and release (20 ms); the level
+     against the other belt types; whether the 11 ms are felt on plucks.
+   - The Mix page's belt row at the smallest window, with two belts into a cam.
+   - Before the next release: commit and push FxmeTools, then move its pin in
+     `cmake/Dependencies.cmake` (the pinned commit has no `dsp/Vocoder.h`, so CI
+     does not build until then).
+   - CPU: three quarters of the cost is WDL's FFT, which is scalar. A SIMD FFT
+     behind `fxme::RealFft` would speed it up, and every other user of it.
+
 ## Decisions to confirm
 
 25. **Ranges by opening and duration** (decision, made 2026-10-10 on request;

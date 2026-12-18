@@ -104,6 +104,10 @@ namespace
             r (cfVelocity, 0.2f, 1.0f);
             for (int s = 0; s < numCams; ++s)
                 r (cfLift1 + s, 0.0f, 0.6f);
+            r (cfVocBands, 8.0f, 48.0f);
+            r (cfVocShift, -7.0f, 7.0f);
+            r (cfVocFlatten, 0.2f, 1.0f);
+            r (cfVocRelease, 5.0f, 200.0f);
         }
     }
 

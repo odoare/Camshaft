@@ -30,7 +30,7 @@ using namespace cam;
 
 namespace
 {
-    const char* const typeNames[] = { "", "FM", "RING", "AM", "SYNC", "OPEN" };
+    const char* const typeNames[] = { "", "FM", "RING", "AM", "SYNC", "OPEN", "VOC" };
 }
 
 TimingBeltView::TimingBeltView (CamshaftAudioProcessor& p) : processor (p)
@@ -269,8 +269,8 @@ void TimingBeltView::mouseDown (const juce::MouseEvent& e)
     const auto [s, d] = badgeAt (e.position);
     if (s >= 0)
     {
-        // Cycle FM -> Ring -> AM -> Sync -> Opening -> removed (feedback can
-        // only be FM).
+        // Cycle FM -> Ring -> AM -> Sync -> Opening -> Vocoder -> removed
+        // (feedback can only be FM).
         auto& structure = processor.getStructure();
         const int type = structure.getXmod (s, d);
         const int next = (s == d) ? 0 : (type + 1) % numXmodTypes;

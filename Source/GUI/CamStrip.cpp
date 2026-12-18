@@ -146,6 +146,10 @@ CamKnob& CamStrip::knob (ControlPage& page, int field, const char* tooltip, bool
         case cfAttackCurve:  label = "A curve"; break;
         case cfDecayCurve:   label = "D curve"; break;
         case cfReleaseCurve: label = "R curve"; break;
+        case cfVocBands:     label = "Bands"; break;
+        case cfVocShift:     label = "Shift"; break;
+        case cfVocFlatten:   label = "Flatten"; break;
+        case cfVocRelease:   label = "Release"; break;
         default: break;
     }
     auto& k = page.make<CamKnob> (processor, ids::cam (cam, field), label, colour, bipolar);
@@ -239,15 +243,54 @@ void CamStrip::buildMixPage()
     auto& tap2 = page.combo (apvts, ids::cam (cam, cfTap2), theme::auxColour (1), tips::cam::tap2);
     page.addRow ({ nullptr, nullptr, &tap1, &tap2 }, 22);
 
-    // The lifts of the timing belt's connections into this cam.
-    ControlPage::Row lifts;
+    // The lifts of the timing belt's connections into this cam, and the
+    // vocoder's settings.
     for (int s = 0; s < numCams; ++s)
     {
         auto& k = page.make<CamKnob> (processor, ids::cam (cam, cfLift1 + s), "Lift " + juce::String (s + 1), theme::camColour (s));
         k.setTooltip (tips::cam::lift);
-        lifts.push_back (&k);
+        liftKnobs[(size_t) s] = &k;
     }
-    page.addRow (lifts, 56, 80);
+    vocoderKnobs = { &knob (page, cfVocBands, tips::cam::vocBands),
+                     &knob (page, cfVocShift, tips::cam::vocShift, true),
+                     &knob (page, cfVocFlatten, tips::cam::vocFlatten),
+                     &knob (page, cfVocRelease, tips::cam::vocRelease) };
+    page.addRow ({}, 56, 80);
+    updateBeltRow();
+}
+
+void CamStrip::updateBeltRow()
+{
+    const auto& structure = processor.getStructure();
+    int connected = 0;
+    bool vocoder = false;
+    for (int s = 0; s < numCams; ++s)
+    {
+        const int type = structure.getXmod (s, cam);
+        connected |= type != xmOff ? 1 << s : 0;
+        vocoder = vocoder || type == xmVocoder;
+    }
+    const int show = vocoder ? connected : 0;
+    if (show == beltRowShown)
+        return;
+    beltRowShown = show;
+
+    ControlPage::Row row;
+    for (int s = 0; s < numCams; ++s)
+    {
+        auto* k = liftKnobs[(size_t) s];
+        const bool on = ! vocoder || (connected & (1 << s)) != 0;
+        k->setVisible (on);
+        if (on)
+            row.push_back (k);
+    }
+    for (auto* k : vocoderKnobs)
+    {
+        k->setVisible (vocoder);
+        if (vocoder)
+            row.push_back (k);
+    }
+    pages[3].setRow (beltRow, std::move (row));
 }
 
 //==============================================================================
@@ -290,6 +333,8 @@ void CamStrip::timerCallback()
     const bool unison = value (cfCylinders) > 1.5f;
     detuneKnob->setEnabled (unison);
     spreadKnob->setEnabled (unison);
+
+    updateBeltRow();
 }
 
 //==============================================================================

@@ -41,6 +41,8 @@ juce::String formatValue (const ParamSpec& spec, float v)
         return (v > 0 ? "+" : "") + juce::String (juce::roundToInt (v)) + " st";
     if (unit == "smp")
         return juce::String (juce::roundToInt (v));   // the number alone, to stay large on the knob; the tooltip names the unit
+    if (unit == "bands")
+        return juce::String (juce::roundToInt (v));
     if (unit == "x")
         return juce::String (v, 2) + " x";
     if (unit == "beats")

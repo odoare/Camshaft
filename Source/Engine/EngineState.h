@@ -19,6 +19,7 @@
 #pragma once
 
 #include "CamParams.h"
+#include <FxmeTools/dsp/Vocoder.h>
 #include <FxmeTools/synth/BreakpointCurve.h>
 #include <FxmeTools/synth/ModGraph.h>
 #include <FxmeTools/synth/ModMatrix.h>
@@ -98,6 +99,10 @@ struct EngineState
     const EngineSource* source = nullptr;
 
     bool auxDryMute[numAux] {};
+
+    // The vocoders' FFT and working buffers, shared by every voice (they are
+    // rendered one after the other, on one thread).
+    fxme::VocoderEngine* vocoderEngine = nullptr;
 };
 
 /** FM index (radians) at full lift. */

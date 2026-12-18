@@ -45,7 +45,7 @@ namespace camshaft::tips::cam
     inline constexpr auto pageCam      = "The cam's profile, tuning and cylinders (unison).";
     inline constexpr auto pageFilters  = "The cam's two filters.";
     inline constexpr auto pageAmp      = "The cam's amp envelope.";
-    inline constexpr auto pageMix      = "Volume, pan, the Turbo sends, and the lift of the belts driving this cam.";
+    inline constexpr auto pageMix      = "Volume, pan, the Turbo sends, and the lift of the belts driving this cam and, when one is a vocoder, its settings.";
 
     inline constexpr auto start        = "Opening (range start): where in the file the range begins (0 = start of the file, 100 % = end).";
     inline constexpr auto length       = "Duration (range length), in samples of the file: how long the range lasts from its opening (cut short at the end of the file). The whole range is one cycle of the wave.";
@@ -88,6 +88,10 @@ namespace camshaft::tips::cam
     inline constexpr auto tap1         = "Where the Turbo 1 send is taken: before the filters, after them, or after the volume.";
     inline constexpr auto tap2         = "Where the Turbo 2 send is taken: before the filters, after them, or after the volume.";
     inline constexpr auto lift         = "Lift: how strongly the cam of this colour drives this one through the timing belt (only with a belt between them).";
+    inline constexpr auto vocBands     = "Vocoder bands: how finely the driving cam's spectrum is followed. Few: broad strokes; many: every resonance.";
+    inline constexpr auto vocShift     = "Vocoder shift: moves the driving cam's resonances up or down, in semitones, without changing any pitch.";
+    inline constexpr auto vocFlatten   = "Vocoder flatten: how much of this cam's own colour is removed first. At 0 both cams' colours mix; at 100 % only the driving cam's is heard (the clearest).";
+    inline constexpr auto vocRelease   = "Vocoder release: how long each band takes to fall after the driving cam. Long values smear its movements.";
 }
 
 namespace camshaft::tips::mods
@@ -135,7 +139,7 @@ namespace camshaft::tips::matrix
 
 namespace camshaft::tips::belt
 {
-    inline constexpr auto view = "Timing belt: cams modulating cams. Drag from one pulley to another to connect them (FM); click a belt's badge to change it (FM, ring, AM, sync, opening, off); double-click a pulley for feedback FM. Loops are refused. Sync restarts the driven cam's cycle at each cycle of the driving one (its lift sweeps the driven cam up to three octaves); Opening moves the driven cam's read position with the driving cam's output.";
+    inline constexpr auto view = "Timing belt: cams modulating cams. Drag from one pulley to another to connect them (FM); click a belt's badge to change it (FM, ring, AM, sync, opening, vocoder, off); double-click a pulley for feedback FM. Loops are refused. Sync restarts the driven cam's cycle at each cycle of the driving one (its lift sweeps the driven cam up to three octaves); Opening moves the driven cam's read position with the driving cam's output; Vocoder gives the driven cam the driving cam's spectrum (settings on the driven cam's Mix page).";
     inline constexpr auto lift = "Lift: the amount of this connection.";
 }
 

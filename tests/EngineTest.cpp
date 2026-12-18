@@ -557,6 +557,98 @@ int main()
     }
 
     {
+        // Vocoder: a bright cam (saws, at the end of the morph) driven by a
+        // dark one (the sine at its start) loses its highs; at zero lift it
+        // plays as without the belt, later by the vocoder's latency.
+        auto render = [] (int type, float lift, float cylinders, std::vector<float>& out)
+        {
+            Rig rig;
+            rig.camVals[0][cfOpening] = 0.9f;
+            rig.camVals[0][cfRandomPhase] = 0.0f;
+            rig.camVals[0][cfAttack] = 0.0f;
+            rig.camVals[0][cfSustain] = 1.0f;
+            rig.camVals[0][cfCylinders] = cylinders;
+            rig.camVals[0][cfLift2] = lift;
+            rig.camVals[0][cfVocFlatten] = 1.0f;
+            rig.camVals[1][cfAudible] = 0.0f;
+            rig.camVals[1][cfOpening] = 0.0f;
+            rig.camVals[1][cfRandomPhase] = 0.0f;
+            if (type != 0)
+                rig.engine.setXmod (1, 0, type);
+            bool finite = true;
+            rig.run (finite);
+            rig.engine.noteOn (57, 0.8f);
+            out.clear();
+            for (int b = 0; b < 40; ++b)
+            {
+                rig.run (finite);
+                out.insert (out.end(), rig.buf[0].begin(), rig.buf[0].end());
+            }
+            rig.engine.noteOff (57, 0.0f);
+            for (int b = 0; b < 60; ++b)
+                rig.run (finite);
+            return finite && rig.engine.getDisplay().voicesActive.load() == 0;
+        };
+        // Energy of the second difference over the energy, once settled.
+        auto brightness = [] (const std::vector<float>& x)
+        {
+            double e = 0.0, d = 0.0;
+            for (size_t i = x.size() / 2; i < x.size(); ++i)
+            {
+                const double dx = x[i] - 2.0f * x[i - 1] + x[i - 2];
+                e += x[i] * x[i];
+                d += dx * dx;
+            }
+            return d / (e + 1.0e-30);
+        };
+        std::vector<float> plain, vocoded, unison, still;
+        const bool ok = render (0, 1.0f, 1.0f, plain) && render (xmVocoder, 1.0f, 1.0f, vocoded)
+                     && render (xmVocoder, 1.0f, 4.0f, unison) && render (xmVocoder, 0.0f, 1.0f, still);
+        check (ok, "vocoder stays finite, its voice freed after the release");
+        check (brightness (vocoded) < 0.1 * brightness (plain) && brightness (unison) < 0.1 * brightness (plain),
+               "a dark cam darkens a bright one through the vocoder, unison included");
+        std::printf ("  vocoder: brightness %.2g, without %.2g\n", brightness (vocoded), brightness (plain));
+
+        fxme::VocoderEngine reference;
+        reference.prepare (48000.0);
+        const size_t delay = (size_t) reference.getLatencySamples();
+        double difference = 0.0, energy = 0.0;
+        for (size_t i = still.size() / 2; i < still.size(); ++i)
+        {
+            difference += (still[i] - plain[i - delay]) * (still[i] - plain[i - delay]);
+            energy += plain[i - delay] * plain[i - delay];
+        }
+        check (difference < 1.0e-6 * energy, "at zero lift the driven cam is only delayed");
+
+        // Cost: 8 voices with one vocoder belt each, against the same
+        // voices without it.
+        auto cost = [] (int type)
+        {
+            Rig rig;
+            rig.camVals[0][cfCylinders] = 2.0f;         // stereo carrier
+            rig.camVals[1][cfAudible] = 1.0f;
+            rig.settings.polyphony = maxVoices;
+            if (type != 0)
+                rig.engine.setXmod (1, 0, type);
+            bool finite = true;
+            rig.run (finite);
+            for (int n = 0; n < 8; ++n)
+                rig.engine.noteOn (48 + 3 * n, 0.8f);
+            double best = 1.0e9;
+            for (int pass = 0; pass < 5; ++pass)
+            {
+                const auto t0 = std::chrono::steady_clock::now();
+                for (int b = 0; b < 100; ++b)
+                    rig.run (finite);
+                best = std::min (best, std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count());
+            }
+            return 100.0 * best / (100.0 * Rig::block / 48000.0);
+        };
+        const double without = cost (0), with = cost (xmVocoder);
+        std::printf ("  8 voices, one vocoder belt (stereo carrier): %.1f %% of one core, %.1f %% without it\n", with, without);
+    }
+
+    {
         // MPE: each member channel's notes follow that channel's bend,
         // pressure and timbre; the master channel's bend moves everything.
         // Pitch is measured as in the sync test: a note an octave up repeats

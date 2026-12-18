@@ -12,6 +12,16 @@ here (`.github/changelog-notes.sh`).
 
 ## [Unreleased]
 
+### Added
+
+- **Vocoder belts.** A new connection type on the timing belt (badge VOC, after
+  Open): the driven cam takes the spectrum of the cam driving it, voice by voice.
+  The belt's lift sets how far. The driven cam's Mix page shows the rest: bands
+  (4 to 64), shift (moves the resonances, not the pitch), flatten (removes the
+  driven cam's own colour) and release; all but the bands can be modulated. The
+  driven cam sounds about 11 ms later while a vocoder drives it. 16 more host
+  parameters.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

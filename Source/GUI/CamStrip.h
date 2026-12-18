@@ -12,7 +12,9 @@
                vowels and their position for the formant)
       Amp      the hardwired amp envelope with its segment curves and
                velocity amount
-      Mix      volume, pan, the two Turbo sends and their tap points
+      Mix      volume, pan, the two Turbo sends and their tap points, the
+               lifts of the belts into this cam; when one is a vocoder, only
+               the connected lifts, with the vocoder's settings beside them
 
     The header holds the cam's name in its colour, its "audible" switch (off:
     the cam only modulates others through the timing belt) and the page tabs.
@@ -45,6 +47,10 @@ public:
 
     void addRow (Row row, int height, int maxHeight = 0) { rows.push_back ({ std::move (row), height, juce::jmax (height, maxHeight) }); }
     void resized() override;
+
+    /** Replaces what row `index` holds; components no longer in a row are
+        for the caller to hide. */
+    void setRow (int index, Row row) { rows[(size_t) index].items = std::move (row); resized(); }
 
     template <typename T, typename... Args>
     T& make (Args&&... args)
@@ -83,6 +89,7 @@ private:
     void buildFilterPage();
     void buildAmpPage();
     void buildMixPage();
+    void updateBeltRow();
     CamKnob& knob (ControlPage& page, int field, const char* tooltip, bool bipolar = false);
 
     CamshaftAudioProcessor& processor;
@@ -100,6 +107,11 @@ private:
     CamKnob* balanceKnob = nullptr;
     CamKnob* detuneKnob = nullptr;
     CamKnob* spreadKnob = nullptr;
+
+    // The Mix page's belt row: what it shows follows the belts.
+    static constexpr int beltRow = 2;
+    std::array<CamKnob*, 4> liftKnobs {}, vocoderKnobs {};
+    int beltRowShown = -1;      // connected cams (one bit each) when a vocoder is among them, else 0
 };
 
 } // namespace camshaft

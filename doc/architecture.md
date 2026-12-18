@@ -12,7 +12,7 @@ lasts) as one cycle of a wave and play
 it as a band-limited wavetable at the note's pitch. Each cam has its own
 cylinders (unison), two filters, amp envelope, mix and sends; 16 modulators and
 the MIDI sources drive any parameter through a 64-route matrix; cams modulate
-each other on the timing belt (FM, ring, AM, sync, opening); two aux effect chains and a master
+each other on the timing belt (FM, ring, AM, sync, opening, vocoder); two aux effect chains and a master
 chain reuse FxmeFX's effects, and a look-ahead rev limiter ends the chain.
 
 ## Layout and what lives where
@@ -55,6 +55,7 @@ every generic piece it is built from went into FxmeTools.
 | `synth/ModMatrix.h` | core | route arithmetic, `RouteSet` (atomic routes) |
 | `synth/ModGraph.h` | core | timing belt: cycle refusal, processing order |
 | `dsp/MultiModeFilter.h` | core | the cams' filters (SVF types and formant) |
+| `dsp/Vocoder.h` | core | vocoder belts (one `Vocoder` per voice and cam, one shared `VocoderEngine`) |
 | `dsp/LookaheadLimiter.h` | core | the rev limiter |
 | `dsp/StereoTap.h` | core | output and per-cam scope taps |
 | `dsp/MinMaxPyramid.h` | core | waveform overview |
@@ -70,6 +71,7 @@ Per voice, per cam (in the timing belt's topological order, sample by sample):
 
 ```
 range read (cylinders, FM as a phase offset) -> DC blocker -> ring / AM from other cams
+  -> vocoder driven by other cams
   -> filter 1, filter 2 (series, or parallel with a balance)
   -> amp envelope x velocity -> volume -> pan -> dry bus
 taps (pre-filter = osc x env, post-filter = filtered x env, post-gain), panned,
@@ -251,6 +253,21 @@ Per pair src -> dst, from the source's first cylinder (decided):
   three octaves while synced: the classic sync sweep.
 - Opening: dst's read position moves by `lift x src x cycle` samples, at
   audio rate (outside the range's smoothing).
+- Vocoder: dst takes src's spectral envelope (`fxme::Vocoder`, an FFT channel
+  vocoder; its header explains the method). The lift is the depth: 0 leaves dst
+  alone, 1 gives it src's envelope and level, even in dB between. Several vocoder
+  belts into one cam multiply. The other settings (`voc_bands`, `voc_shift`,
+  `voc_flat`, `voc_rel`) belong to the driven cam, one set for all its vocoder
+  belts. It comes after ring / AM and before the filters and the pre-filter send.
+  The engine knows both pitches (a synced cam's is its driver's) and gives them to
+  the vocoder, so a high note's envelope has no holes between its harmonics.
+  Latency: 512 samples at 48 kHz (11 ms), on dst only, not compensated: the
+  amp envelope is applied after, so a very short attack loses its first 11 ms.
+  `VocoderEngine::Latency::quarter` would halve that for twice the work. Like the
+  other types, it reads src's oscillator, before src's envelope and volume.
+  Cost, measured: 1.0 % of a core per voice and belt with a mono carrier, 1.6 %
+  stereo (a stereo file or several cylinders), three quarters of it in the FFT.
+  Each voice transforms at its own moment in the hop, to spread a chord's load.
  Feedback FM on itself only. Lift is the
 destination cam's `xm<src>_lift` parameter (automatable, modulatable). Cycles are
 refused in the editor (`StructureState::setXmod`) and, if one ever reached the
@@ -370,7 +387,8 @@ browser), the gear (settings callout) and help. Then two tabs:
   view with the four ranges, every voice's live range and read position, the
   curve probe, zoom, drag and drop), scope rows (cam
   profile turning in polar form with a follower, oscilloscope), cam strips
-  (pages Cam, Filters, Amp, Mix), bottom band: Belt & Viz first (the timing
+  (pages Cam, Filters, Amp, Mix; when a vocoder drives the cam, the Mix page's
+  belt row holds the connected lifts and the vocoder's settings), bottom band: Belt & Viz first (the timing
   belt on the left half, the dashboard on the right: tachometer, circular
   spectrum, vectorscope, warning lights, fuel and temperature gauges, gear
   selector, rev limiter switch, hazard button, throttle pedal for the output;

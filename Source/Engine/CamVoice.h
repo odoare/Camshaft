@@ -29,7 +29,7 @@
     band-limited at any width and pitch.
 
     Signal order per cam: oscillator (FM inside the read) -> ring / AM ->
-    filters -> amp envelope -> volume -> pan. The send taps are pre-filter
+    vocoder -> filters -> amp envelope -> volume -> pan. The send taps are pre-filter
     (oscillator x envelope), post-filter (x envelope) or post-gain; every tap
     is panned like the dry signal.
 
@@ -45,6 +45,7 @@
 
 #include "EngineState.h"
 #include <FxmeTools/dsp/MultiModeFilter.h>
+#include <FxmeTools/dsp/Vocoder.h>
 #include <FxmeTools/synth/CurveAdsr.h>
 #include <FxmeTools/synth/ModulationLfo.h>
 #include <FxmeTools/util/Random.h>
@@ -156,6 +157,11 @@ private:
         float cylGainL[maxCylinders] {}, cylGainR[maxCylinders] {};
         float unisonNorm = 1.0f;
 
+        // The vocoder belts into this cam (one modulator per other cam).
+        // Not vocoding: its state is stale, cleared when it starts again.
+        fxme::Vocoder vocoder;
+        bool vocoding = false;
+
         fxme::MultiModeFilter filters[2][2];       // [filter][channel]
         bool filterOn[2] {};
         bool parallel = false;
@@ -188,6 +194,8 @@ private:
     void updateRange (int c, bool snap);
     void renderSpan (const Buses& out, int offset, int n, float* const* display, const float* steal);
     void renderCam (int c, const Buses& out, int offset, int n, float* const* display, const float* steal);
+    void applyVocoder (Cam& k, int c, float* left, float* right, int n, bool stereo);
+    float soundingPitch (int c) const noexcept;
     void skipCam (Cam& k, int c, int offset, int n, float* const* display);
     template <int Interpolation, bool Stereo>
     void renderCylinders (Cam& k, int n, float* fm, const float* selfLift, const float* sync,
