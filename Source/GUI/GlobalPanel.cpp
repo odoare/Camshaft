@@ -46,7 +46,9 @@ namespace
         "Curves: when a curve modulator's duration is in beats, its editor "
         "draws the beat grid at the division chosen here; with the snap on, "
         "the points you drag or add land on it (hold alt to move one freely). "
-        "For every instance.";
+        "For every instance.\n\n"
+        "GUI size: the size of the window and everything in it, from 50 to "
+        "200 %. For every instance: the windows already open follow.";
 }
 
 GlobalPanel::GlobalPanel (CamshaftAudioProcessor& p)
@@ -54,7 +56,8 @@ GlobalPanel::GlobalPanel (CamshaftAudioProcessor& p)
       voices (p, ids::voices, "Voices", theme::accent),
       glide (p, ids::glideTime, "Glide", theme::accent),
       pitchBend (p, ids::pbRange, "Bend range", theme::accent),
-      glideSync (p.getAPVTS(), ids::glideSync, "Sync", theme::accent)
+      glideSync (p.getAPVTS(), ids::glideSync, "Sync", theme::accent),
+      guiScale (appProperties())
 {
     laf.setAccentColour (theme::accent);
     laf.setKnobStyle (fxme::FxmeLookAndFeel::KnobStyle::flat);
@@ -136,6 +139,10 @@ GlobalPanel::GlobalPanel (CamshaftAudioProcessor& p)
     theme::accentToggle (keepAudio, theme::accent);
     addAndMakeVisible (keepAudio);
 
+    guiScale.setTooltip (tips::global::guiScale);
+    theme::accentCombo (guiScale, theme::accent);
+    addAndMakeVisible (guiScale);
+
     tooltipsButton.setButtonText ("?");
     tooltipsButton.setAccent (theme::accent, theme::dimText);
     tooltipsButton.setTooltip (tips::global::tooltips);
@@ -185,6 +192,10 @@ void GlobalPanel::paint (juce::Graphics& g)
     theme::paintEngraved (g, "MIDI", r.removeFromTop (16));
     r.removeFromTop (24 + 4 + 24 + 8);
     theme::paintEngraved (g, "Curves", r.removeFromTop (16));
+
+    g.setColour (theme::dimText);
+    g.setFont (juce::Font (juce::FontOptions (12.0f)));
+    g.drawText ("GUI size", guiScaleLabel, juce::Justification::centredRight);
 }
 
 void GlobalPanel::resized()
@@ -231,7 +242,10 @@ void GlobalPanel::resized()
     curveSnap.setBounds (line.removeFromLeft (line.getWidth() * 2 / 3).reduced (2, 1));
     curveGrid.setBounds (line.reduced (2, 1));
     r.removeFromTop (8);
-    keepAudio.setBounds (r.removeFromTop (24));
+    line = r.removeFromTop (24);
+    guiScale.setBounds (line.removeFromRight (90).reduced (2, 1));
+    guiScaleLabel = line.removeFromRight (64).withTrimmedRight (6);
+    keepAudio.setBounds (line);
 }
 
 } // namespace camshaft

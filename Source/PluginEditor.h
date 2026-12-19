@@ -25,7 +25,7 @@
 #include "GUI/MasterView.h"
 #include "GUI/Dashboard.h"
 
-class CamshaftAudioProcessorEditor : public juce::AudioProcessorEditor,
+class CamshaftAudioProcessorEditor : public fxme::ScalableEditor,   // the GUI size of the settings
                                      public juce::DragAndDropContainer
 {
 public:

@@ -258,6 +258,11 @@ universal (Apple Silicon and Intel) and support macOS 10.13 and later.
 
 ## Building
 
+On Linux, `make` builds the plugins (Release, in `build/`) and `make install`
+copies them in: VST3 to `~/.vst3`, CLAP to `~/.clap`, the standalone app to `~/bin`. `make uninstall`
+removes them. The rest of this section is the plain CMake build that the
+Makefile wraps.
+
 Camshaft depends on JUCE 9, [FxmeTools](https://github.com/odoare/FxmeTools)
 (with WDL inside it), [FxmeFX](https://github.com/odoare/FxmeFX) and, for
 the CLAP format,

@@ -57,7 +57,7 @@ namespace
 
 //==============================================================================
 CamshaftAudioProcessorEditor::CamshaftAudioProcessorEditor (CamshaftAudioProcessor& p)
-    : AudioProcessorEditor (&p), processor (p)
+    : fxme::ScalableEditor (p, appProperties()), processor (p)
 {
     laf.setAccentColour (theme::accent);
     laf.setKnobStyle (fxme::FxmeLookAndFeel::KnobStyle::flat);

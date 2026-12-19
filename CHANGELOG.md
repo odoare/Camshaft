@@ -12,8 +12,13 @@ here (`.github/changelog-notes.sh`).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-19
+
 ### Added
 
+- **GUI size.** In the gear's settings, 50 to 200 % in steps of 10: the
+  whole window and everything in it. Saved for every instance; open windows
+  follow at once.
 - **Vocoder belts.** A new connection type on the timing belt (badge VOC, after
   Open): the driven cam takes the spectrum of the cam driving it, voice by voice.
   The belt's lift sets how far. The driven cam's Mix page shows the rest: bands
@@ -21,6 +26,9 @@ here (`.github/changelog-notes.sh`).
   driven cam's own colour) and release; all but the bands can be modulated. The
   driven cam sounds about 11 ms later while a vocoder drives it. 16 more host
   parameters.
+- **Makefile** (Linux). `make` builds the plugins in Release; `make install`
+  also copies them in: VST3 to `~/.vst3`, CLAP to `~/.clap`, the standalone
+  app to `~/bin`. `make uninstall` removes them.
 
 ## [0.3.0] - 2026-12-11
 
@@ -87,7 +95,8 @@ here (`.github/changelog-notes.sh`).
 
 First release.
 
-[Unreleased]: https://github.com/odoare/Camshaft/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/odoare/Camshaft/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/odoare/Camshaft/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/odoare/Camshaft/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/odoare/Camshaft/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/odoare/Camshaft/releases/tag/v0.1.0

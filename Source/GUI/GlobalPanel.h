@@ -12,7 +12,8 @@
                     default (save the current map, or clear it)
       Curves        snap curve points to the beat grid (curves timed in
                     beats), and the grid's division (machine-wide)
-      Instance      keep the audio when loading presets
+      Instance      keep the audio when loading presets; the GUI size
+                    (machine-wide, every open window follows)
       Help          the "?" switch for hover tips (machine-wide)
 
     Author: Olivier Doaré, github.com/odoare
@@ -62,6 +63,8 @@ private:
     juce::ToggleButton mpeToggle { "MPE input" };
     fxme::AccentToggle tooltipsButton;
     fxme::InfoButton infoButton;
+    fxme::GuiScaleCombo guiScale;
+    juce::Rectangle<int> guiScaleLabel;
 };
 
 } // namespace camshaft

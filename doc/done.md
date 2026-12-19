@@ -2,6 +2,15 @@
 
 Newest first. Items that came from `todo.md` keep their number.
 
+## GUI size (2026-12-18; not built or tried yet)
+
+A "GUI size" choice in the gear's panel, 50 to 200 %: the whole window and
+everything in it, saved machine-wide in the plugin's settings file (`guiScale`)
+and applied at once to every open window. The editor derives from
+`fxme::ScalableEditor` (FxmeTools, `components/ScalableEditor.h`), which draws it
+through a scale transform combined with the host's own scale; the layout code is
+unchanged. The selector is `fxme::GuiScaleCombo`.
+
 ## Vocoder belts (2026-12-17; engine tested, the interface not tried yet)
 
 A sixth timing belt type, on a new shared class, `fxme::Vocoder` (FxmeTools,

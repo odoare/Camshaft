@@ -215,4 +215,5 @@ namespace camshaft::tips::global
     inline constexpr auto curveSnap     = "Curve modulators timed in beats: the points you drag or add land on the beat grid (hold alt to move one freely). For every instance.";
     inline constexpr auto curveGrid     = "The beat grid's division in the curve editor (drawn whenever a curve's duration is in beats).";
     inline constexpr auto tooltips      = "Hover help on the controls: on or off (for every instance).";
+    inline constexpr auto guiScale      = "The size of the window and everything in it, from 50 to 200 % (for every instance).";
 }
